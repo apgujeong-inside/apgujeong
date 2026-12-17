@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>압구정 실거래 달력 · 압구정 인사이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{--deep:#0B2E3B;--deep-2:#123F4F;--river:#12796F;--river-soft:#E3F1EE;--ivory:#F2EFE6;--line:#E2DED2;--ink:#0B2E3B;--ink-2:#42525A;--mute:#7C8A91;--sig-red:#C2552E;--sig-amber:#B98900;--radius:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 15px/1.5 Pretendard,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--deep);color:#fff;padding:18px 16px 16px}
+header h1{margin:0;font-size:20px;font-weight:800}
+header p{margin:4px 0 0;font-size:13px;color:var(--river-soft)}
+main{max-width:560px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px;font-weight:800}
+h2:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--river)}
+.status{background:var(--deep);color:#fff;border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.status small{display:block;color:var(--river-soft);font-size:12px}
+.status b{font-size:20px;font-weight:800}
+.seg{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:6px 12px;font:700 13px Pretendard,sans-serif;cursor:pointer}
+.seg button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:8px;width:36px;height:32px;font-size:16px;cursor:pointer;color:var(--ink)}
+.nav b{font-size:17px;font-weight:800}
+.sum{font-size:13px;color:var(--ink-2);margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dow{text-align:center;font-size:12px;font-weight:700;color:var(--ink-2);padding:4px 0}
+.dow:first-child{color:var(--sig-red)}
+.cell{min-height:58px;border-radius:8px;padding:3px 2px;text-align:center;border:1px solid transparent;cursor:default}
+.cell.has{background:var(--river-soft);cursor:pointer}
+.cell.sel{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+.cell.today .d{text-decoration:underline;text-decoration-color:var(--river);text-underline-offset:3px;text-decoration-thickness:2px}
+.d{font-size:13px;font-weight:700;display:block}
+.cell.sun .d{color:var(--sig-red)}
+.b{display:block;margin:2px auto 0;font-size:11px;font-weight:800;border-radius:6px;padding:0 4px;width:fit-content}
+.b.t{background:var(--deep);color:#fff}
+.b.c{background:var(--sig-amber);color:#fff}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sig-red);margin-left:2px;vertical-align:middle}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.item:first-child{border-top:0}
+.item .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.item .apt{font-weight:800;font-size:16px}
+.item .amt{font-weight:800;font-size:18px;color:var(--deep)}
+.item .sub{font-size:13px;color:var(--ink-2);margin-top:2px}
+.tag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--river-soft);color:var(--deep)}
+.tag.new{background:var(--sig-red);color:#fff}
+.tag.x{background:var(--sig-amber);color:#fff}
+.cx .amt{text-decoration:line-through;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.runs div{font-size:13px;color:var(--ink-2);padding:3px 0;border-top:1px solid var(--line)}
+.note{background:#FFFBF4;border:1px solid #EFE3C4;color:#6B5A32;border-radius:10px;padding:10px;font-size:12.5px}
+footer{background:var(--deep);color:var(--ivory);text-align:center;padding:18px 12px;line-height:1.7;font-size:14px}
+footer b{color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>압구정 실거래 달력</h1>
+  <p>압구정동 아파트 매매 신고 · 매일 10:00 / 15:00 자동 체크</p>
+</header>
+<main id="app"><div class="card">불러오는 중…</div></main>
+<footer>
+  <b>압구정 인사이드 공인중개사 사무소</b><br>대표 오정훈<br>📱 010 2132 0815
+</footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const kstNow=()=>new Date(Date.now()+9*3600e3);
+const todayStr=()=>kstNow().toISOString().slice(0,10);
+let D,mode='seen',tab='trade',ym,sel;
+
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;
+  const t=todayStr();ym=t.slice(0,7);sel=t;render();
+}).catch(()=>{$('#app').innerHTML='<div class="card">data.json을 불러오지 못했습니다.</div>'});
+
+const list=()=>tab==='trade'?D.trades:D.permits;
+const dayOf=t=>mode==='seen'?(t.seen?t.seen.slice(0,10):null):t.date;
+const eok=m=>(m/10000).toFixed(m%1000===0?1:2).replace(/\.?0+$/,'')+'억';
+const pyeong=a=>(parseFloat(a)/3.3058).toFixed(1)+'평';
+const isNew=t=>t.seen&&(Date.now()-new Date(t.seen))<36*3600e3;
+const fmtAt=s=>s?s.slice(5,10).replace('-','.')+' '+s.slice(11,16):'-';
+
+function render(){
+  const last=D.runs[0];
+  const [Y,M]=ym.split('-').map(Number);
+  const items=list().filter(t=>{const d=dayOf(t);return d&&d.startsWith(ym)});
+  const by={};items.forEach(t=>(by[dayOf(t)]??=[]).push(t));
+  const tradeN=items.filter(t=>!t.cancelled).length,cxN=items.filter(t=>t.cancelled).length;
+  const first=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate();
+  let cells='';
+  ['일','월','화','수','목','금','토'].forEach(w=>cells+=`<div class="dow">${w}</div>`);
+  for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const k=`${ym}-${pad(d)}`,a=by[k]||[];
+    const n=a.filter(t=>!t.cancelled).length,c=a.length-n,nw=a.some(isNew);
+    const cls=['cell',a.length?'has':'',k===sel?'sel':'',k===todayStr()?'today':'',(new Date(Y,M-1,d).getDay()===0)?'sun':''].join(' ');
+    cells+=`<div class="${cls}" ${a.length?`onclick="pick('${k}')"`:''}><span class="d">${d}${nw?'<i class="dot"></i>':''}</span>${n?`<span class="b t">${tab==='trade'?'매매':'토허'} ${n}</span>`:''}${c?`<span class="b c">해제 ${c}</span>`:''}</div>`;
+  }
+  const dayItems=(by[sel]||[]);
+  const detail=dayItems.length?dayItems.map(row).join(''):`<div class="empty">${sel.slice(5).replace('-','월 ')}일에 표시할 건이 없습니다.</div>`;
+  const permitNote=(tab==='permit'&&!D.permits.length)?'<div class="note">토지거래허가 자동 수집은 아직 연결 전입니다. 매매 신고부터 먼저 운영합니다.</div>':'';
+  $('#app').innerHTML=`
+  <div class="status"><small>마지막 자동 체크 ${fmtAt(D.updated)}</small>
+    <b>${last?(last.baseline?'기준선 저장 완료':`신규 ${last.new}건 · 해제 ${last.cancel}건`):'아직 체크 기록이 없습니다'}</b></div>
+  <div class="card">
+    <div class="seg"><button class="${tab==='trade'?'on':''}" onclick="setTab('trade')">매매 실거래</button><button class="${tab==='permit'?'on':''}" onclick="setTab('permit')">토지거래허가</button></div>
+    <div class="seg"><button class="${mode==='seen'?'on':''}" onclick="setMode('seen')">새로 뜬 날(감지일)</button><button class="${mode==='date'?'on':''}" onclick="setMode('date')">계약일 기준</button></div>
+    <div class="nav"><button onclick="mv(-1)">‹</button><b>${Y}년 ${M}월</b><button onclick="mv(1)">›</button></div>
+    <div class="sum">${tradeN}건${cxN?` · 해제 ${cxN}건`:''}</div>
+    <div class="grid">${cells}</div>
+    ${permitNote}
+  </div>
+  <div class="card"><h2>${sel.slice(5).replace('-','월 ')}일</h2>${detail}</div>
+  <div class="card"><details><summary>자동 체크 기록 (최근 ${Math.min(D.runs.length,20)}회)</summary><div class="runs">${D.runs.slice(0,20).map(r=>`<div>${fmtAt(r.at)} · ${r.baseline?'기준선 저장':`신규 ${r.new} · 해제 ${r.cancel}`}</div>`).join('')||'<div>기록 없음</div>'}</div></details></div>
+  <div class="note">감지일 = 이 페이지가 처음 발견한 날입니다. 실거래 신고는 계약 후 최대 30일 안에 이뤄지므로 계약일과 며칠~몇 주 차이가 납니다. 신고 자료는 법적 효력이 없고 정정·해제될 수 있습니다. 출처: 국토교통부 실거래가 공개 API.</div>`;
+}
+function row(t){
+  if(tab==='permit')return `<div class="item"><div class="top"><span class="apt">${esc(t.apt)}</span>${isNew(t)?'<span class="tag new">NEW</span>':''}</div><div class="sub">${esc(t.detail||'')} · 허가일 ${esc(t.date)}</div></div>`;
+  return `<div class="item ${t.cancelled?'cx':''}"><div class="top"><span class="apt">${esc(t.apt)}</span><span class="amt">${eok(t.amount)}</span>${isNew(t)?'<span class="tag new">NEW</span>':''}${t.cancelled?'<span class="tag x">해제</span>':''}</div>
+  <div class="sub">전용 ${esc(t.area)}㎡(${pyeong(t.area)}) · ${t.dong?esc(t.dong)+'동 ':''}${esc(t.floor)}층 · ${esc(t.gbn)}</div>
+  <div class="sub">계약 ${esc(t.date)}${t.seen?` · 감지 ${fmtAt(t.seen)}`:''}${t.cdate?` · 해제 ${esc(t.cdate)}`:''}</div></div>`;
+}
+function pick(k){sel=k;render()}
+function setMode(m){mode=m;render()}
+function setTab(t){tab=t;render()}
+function mv(n){let [y,m]=ym.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=`${y}-${pad(m)}`;sel=`${ym}-01`;render()}
+</script>
+</body>
+</html>
